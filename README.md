@@ -6,6 +6,7 @@ An intelligent, multi-tier packaging optimization engine built with **Django 5.2
 
 ## 🚀 Key Features
 
+* **🖥️ Interactive Graphical Web Dashboard**: Visual UI at root (`/`) with real-time KPI metrics, customer order selector, 3D box dimension spec cards, and animated algorithmic calculation traces.
 * **Tier 1 (Volumetric & Weight SQL Pre-Filter)**: Rapidly filters candidate boxes at the database level based on total order weight and volume (multiplied by a configurable `safety_factor`), sorted cheapest first.
 * **Tier 2 (3D Geometric Rotation Verification)**: Evaluates all $3! = 6$ spatial rotation permutations for every item in an order to guarantee physical geometric fit within candidate box dimensions, applying `fit_tolerance_cm`.
 * **Manual Pack Fallback**: Automatically flags oversized or overweight items that exceed all standard boxes with `confidence: "none"` and routes them to warehouse manual packing stations.
@@ -123,14 +124,15 @@ python manage.py test packing
 
 ---
 
-## 🌐 Running the Development Server
+## 🌐 Running the Application
 
 ```powershell
 python manage.py runserver
 ```
 
-* **Interactive DRF API**: [http://127.0.0.1:8000/api/](http://127.0.0.1:8000/api/)
-* **Django Admin Portal**: [http://127.0.0.1:8000/admin/](http://127.0.0.1:8000/admin/)
+* **🖥️ Interactive Web Dashboard**: [http://127.0.0.1:8000/](http://127.0.0.1:8000/) *(visual UI for selecting orders & viewing 3D recommendations)*
+* **⚡ Interactive DRF API**: [http://127.0.0.1:8000/api/](http://127.0.0.1:8000/api/)
+* **🛡️ Django Admin Portal**: [http://127.0.0.1:8000/admin/](http://127.0.0.1:8000/admin/)
   *(Create admin credentials with `python manage.py createsuperuser`)*
 
 ---
@@ -142,7 +144,7 @@ python manage.py runserver
 | `GET`, `POST` | `/api/products/` | List and create catalog products | `?search=SKU`, `?is_fragile=true`, `?is_stackable=true`, `?ordering=weight_kg` |
 | `GET`, `POST` | `/api/boxes/` | List and create packaging boxes | `?search=Name`, `?is_active=true`, `?ordering=cost` |
 | `GET`, `POST` | `/api/orders/` | List and create customer orders | `?ordering=-created_at` |
-| `POST` | `/api/orders/<id>/recommend-boxes/` | Calculate / retrieve optimal box recommendation | Optional: `{"algorithm_version": "v1"}` |
+| `GET`, `POST` | `/api/orders/<id>/recommend-boxes/` | Calculate / retrieve optimal box recommendation | Optional: `{"algorithm_version": "v1"}` |
 | `POST` | `/api/orders/<id>/override/` | Log warehouse packer override | Payload: `{"chosen_box_id": 2, "reason": "..."}` |
 | `GET` | `/api/recommendations/` | List all recommendation records | `?confidence=high`, `?requires_manual_pack=true`, `?ordering=-total_cost` |
 | `GET`, `PUT` | `/api/configs/` | View or adjust safety factor & tolerances | — |
@@ -157,6 +159,7 @@ python manage.py runserver
 curl -X POST http://127.0.0.1:8000/api/orders/1/recommend-boxes/ \
   -H "Content-Type: application/json"
 ```
+*(Or simply open `http://127.0.0.1:8000/api/orders/1/recommend-boxes/` directly in your browser)*
 
 **Response (`200 OK` — High Confidence):**
 ```json
@@ -203,8 +206,7 @@ curl -X POST http://127.0.0.1:8000/api/orders/1/recommend-boxes/ \
 ### 2. Request Box Recommendation for Oversized Edge-Case (Surfboard / Anvil)
 
 ```bash
-curl -X POST http://127.0.0.1:8000/api/orders/9/recommend-boxes/ \
-  -H "Content-Type: application/json"
+curl -X GET http://127.0.0.1:8000/api/orders/9/recommend-boxes/
 ```
 
 **Response (`200 OK` — Manual Pack Fallback):**
@@ -248,21 +250,6 @@ curl -X POST http://127.0.0.1:8000/api/orders/1/override/ \
 
 ---
 
-### 4. Create a New Order
-
-```bash
-curl -X POST http://127.0.0.1:8000/api/orders/ \
-  -H "Content-Type: application/json" \
-  -d '{
-    "items": [
-      {"product_id": 1, "quantity": 2},
-      {"product_id": 3, "quantity": 1}
-    ]
-  }'
-```
-
----
-
 ## 📁 Project Structure
 
 ```
@@ -284,6 +271,8 @@ Tradexa-Assignment/
     ├── serializers.py
     ├── urls.py
     ├── views.py
+    ├── templates/
+    │   └── dashboard.html
     ├── management/
     │   └── commands/
     │       ├── seed_boxes.py

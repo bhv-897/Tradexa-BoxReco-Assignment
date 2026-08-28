@@ -1,4 +1,28 @@
-﻿__pycache__/
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
 *.pyc
+
+# Virtual Environment
 .venv/
+env/
+venv/
+ENV/
+
+# Environment Variables
 .env
+.env.local
+
+# Database
+*.sqlite3
+
+# Packaging & Archives
+*.zip
+submission_package/
+transcripts/
+
+# IDE
+.vscode/
+.idea/
+*.swp

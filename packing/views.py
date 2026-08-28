@@ -1,6 +1,12 @@
+from django.shortcuts import render
 from rest_framework import filters, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
+
+
+def dashboard_view(request):
+    return render(request, "dashboard.html")
+
 
 from packing.models import (
     Box,
@@ -61,14 +67,17 @@ class OrderViewSet(viewsets.ModelViewSet):
     queryset = Order.objects.prefetch_related("items__product", "recommendation__lines__box").all().order_by("-created_at")
     serializer_class = OrderSerializer
 
-    @action(detail=True, methods=["post"], url_path="recommend-boxes")
+    @action(detail=True, methods=["get", "post"], url_path="recommend-boxes")
     def recommend_boxes(self, request, pk=None):
         """
         Calculates or recalculates the optimal box recommendation for this order
         using Tier 1 (volumetric & weight) and Tier 2 (3D rotation geometric fit).
         """
         order = self.get_object()
-        algorithm_version = request.data.get("algorithm_version")
+        if request.method == "POST":
+            algorithm_version = request.data.get("algorithm_version")
+        else:
+            algorithm_version = request.query_params.get("algorithm_version")
         
         recommendation = BoxRecommendationService.recommend_for_order(
             order=order,
@@ -77,6 +86,7 @@ class OrderViewSet(viewsets.ModelViewSet):
 
         serializer = BoxRecommendationSerializer(recommendation)
         return Response(serializer.data, status=status.HTTP_200_OK)
+
 
     @action(detail=True, methods=["post"], url_path="override")
     def submit_override(self, request, pk=None):
